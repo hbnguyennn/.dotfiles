@@ -78,6 +78,9 @@ alias rmf='rm -rvf'
 alias h='history'
 alias c='clear'
 
+alias backgroup_ping_scan_down='sudo ifconfig awdl0 down'
+alias backgroup_ping_scan_up='sudo ifconfig awdl0 up'
+
 # Added by LM Studio CLI (lms)
 export PATH="$PATH:/Users/hoangnguyen/.lmstudio/bin"
 # End of LM Studio CLI section

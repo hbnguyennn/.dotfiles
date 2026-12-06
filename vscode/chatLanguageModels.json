@@ -1,0 +1,54 @@
+[
+   {
+      "vendor": "customendpoint",
+      "name": "LM Studio",
+      "apiKey": "lmstudio-local",
+      "apiType": "chat-completions",
+      "models": [
+         {
+            "id": "qwen2.5-coder-7b-instruct",
+            "name": "Qwen 2.5 Coder 7B (local)",
+            "url": "http://100.95.11.3:1234/v1",
+            "apiType": "chat-completions",
+            "toolCalling": true,
+            "vision": true,
+            "maxInputTokens": 229376,
+            "maxOutputTokens": 32768,
+            "contextWindow": 262144
+         },
+         {
+            "id": "google/gemma-4-26b-a4b",
+            "name": "Gemma 4 26B A4B (local)",
+            "url": "http://100.95.11.3:1234/v1",
+            "apiType": "chat-completions",
+            "toolCalling": true,
+            "vision": true,
+            "maxInputTokens": 229376,
+            "maxOutputTokens": 32768,
+            "contextWindow": 262144
+         },
+         {
+            "id": "mlx-community/qwen4-35b-a3b",
+            "name": "Qwen4 35B A3B (local)",
+            "url": "http://100.95.11.3:1234/v1",
+            "apiType": "chat-completions",
+            "toolCalling": true,
+            "vision": true,
+            "maxInputTokens": 229376,
+            "maxOutputTokens": 32768,
+            "contextWindow": 262144
+         },
+         {
+            "id": "qwen/qwen3.8-27b",
+            "name": "Qwen 3.8 27B (local)",
+            "url": "http://100.95.11.3:1234/v1",
+            "apiType": "chat-completions",
+            "toolCalling": true,
+            "vision": true,
+            "maxInputTokens": 229376,
+            "maxOutputTokens": 32768,
+            "contextWindow": 262144
+         }
+      ]
+   }
+]
