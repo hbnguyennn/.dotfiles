@@ -1,2 +1,28 @@
-setup.sh
-vscode_setting
+# A .stow-local-ignore REPLACES stow's built-in ignore list, so the
+# defaults (VCS files, README, LICENSE) must be repeated here.
+# Perl regexes; a leading ^/ anchors to the top of the repo.
+
+# --- stow defaults ---
+RCS
+.+,v
+CVS
+\.\#.+
+\.cvsignore
+\.svn
+_darcs
+\.hg
+\.git
+\.gitignore
+\.gitmodules
+.+~
+\#.*\#
+^/README.*
+^/LICENSE.*
+^/COPYING
+
+# --- repo-only files (not for $HOME) ---
+^/\.stow-local-ignore
+\.DS_Store
+^/vscode
+^/vscode_setting
+^/cursor

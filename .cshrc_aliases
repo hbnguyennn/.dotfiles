@@ -6,7 +6,7 @@ unset ignoreeof
 umask 022
 
 #----------------------------
-# Moudle to load if needed
+# Module to load if needed
 #----------------------------
 #   tmux
 #   eza
@@ -54,15 +54,14 @@ set my_env = ( \
   "mylocal              /asdfasf/asdfasdfa/asdfadf" \
   "myproject            /asdfasf/asdfasdfa/asdfadf" \
   "myproject_data       /asdfasf/asdfasdfa/asdfadf" \
-  "myproject_data_backup/asdfasf/asdfasdfa/asdfadf" \
-  "myproject_data_backup/asdfasf/asdfasdfa/asdfadf" \
+  "myproject_data_backup /asdfasf/asdfasdfa/asdfadf" \
 )
 set i = 1
 while ($i <= $#my_env)
   set env_name = `echo $my_env[$i] | awk '{print $1}'`
   set env_val  = `echo $my_env[$i] | awk '{print $2}'`
   unsetenv $env_name
-  setenv $env_name $env_path
+  setenv $env_name $env_val
   @ i++
 end
 unset i env_name env_val
@@ -70,10 +69,10 @@ unset i env_name env_val
 #COMMON TOOLS
 setenv EDITOR nvim
 #setenv DISPLAY :1
-setenv PATH ${PAHT}:${HOME}/mylocal
+setenv PATH ${PATH}:${HOME}/mylocal
 
-alias mycshrc  "v ${HOME}/.cshrc.aliases"
-alias smycshrc "source ${HOME}/.cshrc.aliases"
+alias mycshrc  "v ${HOME}/.cshrc_aliases"
+alias smycshrc "source ${HOME}/.cshrc_aliases"
 
 alias v   'setenv NVIM_APPNAME nvim_lazy; nvim'
 alias vi  'vim'
@@ -81,25 +80,23 @@ alias l   'clear; pwd;ls -lah'
 alias h   'history'
 alias c   'clear; pwd'
 alias rmf 'rm -rvf'
-alias fff 'fzf --bind 'enter:become(v {})''
+alias fff 'fzf --bind "enter:become(nvim {})"'
 alias _cd 'cd `find . -type d | fzf`'
 alias _v  'v `fzf`'
 alias _du 'du -sh `ls -d ./.[a-zA-Z]* ./*` | sort -rh'
-alias _env 'env | sort | awk -F= '"'"'{printf "%-40s %s\n", $1, substr($0, index($0,"="+))}'"'"''
-alias _check_nvim 'nvim --startuptime /tmp/nvim_startuptime.log +q && sort -K2 /tmp/nvim_startuptime.log | tail -20'
+alias _env 'env | sort | awk -F= '"'"'{printf "%-40s %s\n", $1, substr($0, index($0,"=")+1)}'"'"''
+alias _check_nvim 'nvim --startuptime /tmp/nvim_startuptime.log +q && sort -k2 -n /tmp/nvim_startuptime.log | tail -20'
 
 alias vdiff "vimdiff -c 'set diffopt+=iwhite'"
-alias _cd 'cd `find . -type d | fzf`'
-alias _v  'v  `fzf`'
 alias tmux "tmux -2 a -d -t"
 
-#alias _bsub  "bsub -app normal -R 'select[os_version=AlmaLinux8.0]' -R 'rusage[mem=1024]' -Is"
-alias _bsub  "${myscript_dir}/bin/bsub_table.sh"
+# (bin/bsub_table.sh never existed; use the direct bsub command)
+alias _bsub  "bsub -app normal -R 'select[os_version=AlmaLinux8.0]' -R 'rusage[mem=1024]' -Is"
 alias _bjob  'bjobs -o "id: stat run_time exce_cwd mem:15 job_name command"'
 
 set filec
 set autolist = ambiguous
-set complele = enhance
+set complete = enhance
 
 stty erase '^?'
 
@@ -114,6 +111,7 @@ foreach dir ($path)
   end
   if ($found == 0) set newpath = ($newpath $dir)
 end
-set path = (($newpath))
+set path = ($newpath)
+unset newpath found dir d
 
 ###### useful command put here

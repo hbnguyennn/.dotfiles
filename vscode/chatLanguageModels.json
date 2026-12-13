@@ -2,7 +2,7 @@
    {
       "vendor": "customendpoint",
       "name": "LM Studio",
-      "apiKey": "lmstudio-local",
+      "apiKey": "",
       "apiType": "chat-completions",
       "models": [
          {

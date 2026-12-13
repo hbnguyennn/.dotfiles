@@ -8,4 +8,4 @@ echo "Location: $loc"
 echo "Time:     $now"
 echo "Script:   $script_dir"
 
-bjobs "$@" -o "jobid queue stat submit_time run_time exec_cwd job_name" | awk "$script_dir/bjobs_table.awk"
+bjobs "$@" -o "jobid queue stat submit_time run_time exec_cwd job_name" | awk -f "$script_dir/bjobs_table.awk"

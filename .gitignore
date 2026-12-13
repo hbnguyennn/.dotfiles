@@ -10,3 +10,8 @@
 
 .DS_Store
 .config/zsh/.zsh_sessions
+
+# machine/app state, not config
+.config/homebrew/trust.json
+.config/homebrew/trust.json.lock
+.config/rapid-mlx/

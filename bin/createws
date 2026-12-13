@@ -1,67 +1,83 @@
-#!/bin/sh
+#!/bin/bash
+#
+# createws - create a Perforce client workspace rooted at the current directory
+# Usage   : createws -d //depot/path [-p]
+#   -d  depot path to map into the workspace (required)
+#   -p  debug: print the client spec and do not create it
 
-while getopts d:p flag;do
+p4view=""
+debug=0
+
+while getopts "d:p" flag; do
    case "${flag}" in
       d) p4view="${OPTARG}" ;;
-      p) debug="${OPTARG}" ;;
+      p) debug=1 ;;
+      *) echo "Usage : $0 -d p4_directory [-p]"; exit 1 ;;
    esac
 done
 
-if [-n "${p4view}"]; then
-   echo "[INFO] p4view : $p4view "
+if [ -n "${p4view}" ]; then
+   echo "[INFO] p4view : $p4view"
 else
-   echo "[Error] no input for p4 directtory"
-   echo "Usage : $0 -d p4_directory <-p> //debug//"
+   echo "[Error] no input for p4 directory"
+   echo "Usage : $0 -d p4_directory [-p]"
    exit 1
 fi
 
-curr_dir=$(basename $PWD)
-mytime=$(date +'%Y%m%D%H%M')
+# Strip a trailing "/" or "/..." so the view line below is well formed
+p4view="${p4view%/...}"
+p4view="${p4view%/}"
+
+curr_dir=$(basename "$PWD")
+mytime=$(date +'%Y%m%d%H%M')
 client_name="${USER}_${curr_dir}_${mytime}"
 
-echo $p4view
-echo $client_name
-
-export workspace=${client_name}
+echo "[INFO] client : $client_name"
 
 if [ -e .p4config ]; then
-   read -sp "[INFO] .p4config existed ! do you want to remove and create again ? y/n" yesno
-   echo "${yesno}"
-   if [ $yesno = 'y' ]; then
-      rm .p4config
+   read -r -p "[INFO] .p4config exists! Remove and create again? y/n " yesno
+   if [ "${yesno}" = "y" ]; then
+      rm -f .p4config
    else
       echo "[INFO] Abort workspace creation !!!"
+      exit 0
    fi
 fi
 
-# Create .p4config for workspace
-touch .p4config
-echo "P4PORT=AAAA:1666"         >> .p4config
-echo "P4EDITOR=vim"             >> .p4config
-echo "P4DIFF=vimdiff"           >> .p4config
-echo "P4CLIENT=${client_name}"  >> .p4config
-
-# Create p4spec.tmp
+# Build the client spec
 p4file="p4spec.tmp"
-if [ -e ${p4file} ]; then
-   rm ${p4file}
+cat > "${p4file}" <<SPEC
+Client: ${client_name}
+Root: ${PWD}
+Owner: ${USER}
+Options: noallwrite noclobber nocompress unlocked nomodtime normdir noaltsync
+SubmitOptions: submitunchanged
+LineEnd: local
+View:
+  ${p4view}/... //${client_name}/...
+
+SPEC
+
+if [ "${debug}" -eq 1 ]; then
+   echo "[DEBUG] client spec:"
+   cat "${p4file}"
+   rm -f "${p4file}"
+   exit 0
 fi
-touch ${p4file}
 
-echo "Client: ${client_name}" >> ${p4file}
-echo "ROOT: $PWD"             >> ${p4file}
-echo "Owner: $USER"           >> ${p4file}
-echo "Options: noallwrite noclobber nocompress unlocked nomodtime normdir noaltsync " >> ${p4file}
-echo "SubmitOptions: submitunchanged "                                               >> ${p4file}
-echo "LineEnd: local"                       >> ${p4file}
-echo "View:"                                >> ${p4file}
-echo "  ${p4view}/...  //${workspace}/... " >> ${p4file}
-echo ""                                     >> ${p4file}
+# Create .p4config for workspace
+{
+   echo "P4PORT=AAAA:1666"
+   echo "P4EDITOR=vim"
+   echo "P4DIFF=vimdiff"
+   echo "P4CLIENT=${client_name}"
+} > .p4config
 
-cat ${p4file} | p4 client -i
-
-echo "[INFO] workspace ${client_name} created"
-echo "[INFO] do > p4 sync for sync workspace
-rm ${p4file}
-
-
+if p4 client -i < "${p4file}"; then
+   echo "[INFO] workspace ${client_name} created"
+   echo "[INFO] run 'p4 sync' to sync the workspace"
+   rm -f "${p4file}"
+else
+   echo "[Error] p4 client creation failed; spec kept in ${p4file}" >&2
+   exit 1
+fi
