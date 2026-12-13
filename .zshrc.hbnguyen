@@ -1,0 +1,263 @@
+# ==============================================================================
+# ~/.zshrc.hbnguyen - complete zsh configuration in one file
+# ==============================================================================
+# Load it from ~/.zshrc with a single line:
+#     [[ -f ~/.zshrc.hbnguyen ]] && source ~/.zshrc.hbnguyen
+#
+# Uses:
+#   Plugins:      zsh-autosuggestions, zsh-vi-mode, fast-syntax-highlighting,
+#                 zsh-history-substring-search  (auto-cloned on first run)
+#   Prompt:       starship  (config: ~/.config/zsh/starship.toml)
+#   Navigation:   zoxide, fzf, fd
+#   CLI tools:    eza, bat, nvim, ripgrep  (each optional)
+#   Node:         nvm
+
+# ==============================================================================
+# 1. Environment
+# ==============================================================================
+
+export LANG="${LANG:-en_US.UTF-8}"
+
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+
+export EDITOR="nvim"
+export VISUAL="nvim"
+
+if command -v bat >/dev/null 2>&1; then
+  export MANPAGER="bat -l man -p"
+elif command -v batcat >/dev/null 2>&1; then
+  export MANPAGER="batcat -l man -p"
+fi
+
+[[ -t 0 ]] && export GPG_TTY=$(tty)
+
+export STARSHIP_CONFIG="$XDG_CONFIG_HOME/zsh/starship.toml"
+export VIRTUAL_ENV_DISABLE_PROMPT=1   # starship shows the venv instead
+
+# ==============================================================================
+# 2. PATH  (runs after macOS path_helper in /etc/zprofile, so prepends stick)
+# ==============================================================================
+
+# Homebrew (Apple Silicon / Intel), unless ~/.zprofile already set it up
+if [[ -z "$HOMEBREW_PREFIX" ]]; then
+  for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [[ -x "$_brew" ]] && { eval "$("$_brew" shellenv)"; break; }
+  done
+  unset _brew
+fi
+
+typeset -U path PATH                                   # drop duplicate entries
+path=("$HOME/.local/bin" $path)                        # personal scripts first
+[[ -d "$HOME/.lmstudio/bin" ]] && path+=("$HOME/.lmstudio/bin")   # LM Studio CLI
+export PATH
+
+# ==============================================================================
+# 3. History & shell behaviour
+# ==============================================================================
+
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=100000
+SAVEHIST=100000
+
+setopt APPEND_HISTORY
+setopt SHARE_HISTORY
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_SPACE
+setopt HIST_EXPIRE_DUPS_FIRST
+setopt HIST_FIND_NO_DUPS
+
+setopt AUTOCD              # type a directory name to cd into it
+setopt NOBEEP
+setopt NUMERIC_GLOB_SORT   # sort file10 after file9, not after file1
+FUNCNEST=100
+
+# ==============================================================================
+# 4. Completion
+# ==============================================================================
+
+mkdir -p "$XDG_CACHE_HOME/zsh"
+autoload -Uz compinit
+compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"
+
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'   # case-insensitive
+
+# ==============================================================================
+# 5. fzf
+# ==============================================================================
+
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --strip-cwd-prefix'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_DEFAULT_OPTS='
+  --height=60%
+  --layout=reverse
+  --border=rounded
+  --prompt="  "
+  --pointer="  "
+  --preview-window=right:65%:wrap:border-left
+'
+export _FZF_PREVIEW_CMD='bat --color=always --style=plain,numbers --line-range=:500 {}'
+export FZF_CTRL_T_OPTS="--preview '$_FZF_PREVIEW_CMD'"
+
+# fzf key bindings (Ctrl-R, Ctrl-T, Alt-C) and completion. A function, because
+# zsh-vi-mode wipes key bindings on init and zvm_after_init calls it again.
+_load_fzf_shell() {
+  local d
+  for d in /opt/homebrew/opt/fzf/shell /usr/local/opt/fzf/shell \
+           /usr/share/fzf /usr/share/doc/fzf/examples; do
+    if [[ -f "$d/key-bindings.zsh" ]]; then
+      source "$d/key-bindings.zsh"
+      [[ -f "$d/completion.zsh" ]] && source "$d/completion.zsh"
+      return
+    fi
+  done
+}
+_load_fzf_shell
+
+# Ctrl+F: file picker excluding hidden files
+_fzf_file_no_hidden() {
+  local cmd result
+  cmd="${FZF_DEFAULT_COMMAND/--hidden /}"
+  result=$(eval "${cmd:-find . -type f}" | fzf --preview "$_FZF_PREVIEW_CMD") \
+    && LBUFFER+="$result"
+  zle reset-prompt
+}
+zle -N _fzf_file_no_hidden
+
+# ==============================================================================
+# 6. Aliases & functions
+# ==============================================================================
+
+if command -v eza >/dev/null 2>&1; then
+  alias ls='eza --icons'
+  alias l='eza -lh --icons --git'
+  alias ll='eza -lah --icons --git --group-directories-first'
+  alias tree='eza --tree --icons'
+  compdef eza=ls
+else
+  alias ls='ls --color=auto'
+  alias l='ls -lh'
+  alias ll='ls -lah'
+fi
+
+command -v bat >/dev/null 2>&1 && alias cat='bat'
+command -v rg  >/dev/null 2>&1 && alias grep='rg --color=auto'
+
+alias diff='diff --color=auto'
+alias df='df -h'
+alias rmf='rm -rvf'
+alias h='history'
+alias c='clear'
+alias v='nvim'
+alias g='git'
+alias smycshrc='source ~/.zshrc'
+alias mycshrc='nvim ~/.zshrc.hbnguyen'
+
+alias -- -='cd -'
+
+# lf file manager: cd to the last directory on exit
+lf() {
+  local tmp dir
+  tmp=$(mktemp)
+  command lf -last-dir-path="$tmp" "$@"
+  if [[ -f "$tmp" ]]; then
+    dir=$(<"$tmp")
+    rm -f "$tmp"
+    [[ -d "$dir" && "$dir" != "$PWD" ]] && cd "$dir"
+  fi
+}
+
+# Git
+alias glog='PAGER="less -F -X" git log'
+alias gadog='PAGER="less -F -X" git log --all --decorate --oneline --graph'
+alias dotfiles='git -C $HOME/.dotfiles'   # ~/.dotfiles is a normal repo deployed with stow
+
+case "$OSTYPE" in
+  darwin*)
+    # Turn AirDrop/AWDL off/on (stops background-scan latency spikes)
+    alias backgroup_ping_scan_down='sudo ifconfig awdl0 down'
+    alias backgroup_ping_scan_up='sudo ifconfig awdl0 up'
+    ;;
+  linux*)
+    alias stream='mpv av://v4l2:/dev/video4 --fullscreen --demuxer-lavf-o=input_format=mjpeg,framerate=30 --profile=low-latency --untimed'
+    ;;
+esac
+
+# ==============================================================================
+# 7. Key bindings (zsh-vi-mode hooks; must be defined before the plugin loads)
+# ==============================================================================
+
+# Called by zsh-vi-mode before init, once its $ZVM_CURSOR_* constants exist
+zvm_config() {
+  ZVM_INSERT_MODE_CURSOR=$ZVM_CURSOR_BEAM
+  ZVM_NORMAL_MODE_CURSOR=$ZVM_CURSOR_BLOCK
+  ZVM_VISUAL_MODE_CURSOR=$ZVM_CURSOR_BLOCK
+  ZVM_VI_HIGHLIGHT_BACKGROUND=none
+  ZVM_VI_HIGHLIGHT_FOREGROUND=none
+  ZVM_VI_HIGHLIGHT_EXTRASTYLE=none
+}
+
+# zsh-vi-mode resets all bindings on init; re-add ours afterwards
+zvm_after_init() {
+  _load_fzf_shell                                   # Ctrl-R / Ctrl-T / Alt-C
+  bindkey '^[[1;5C' forward-word                    # Ctrl+Right
+  bindkey '^[[1;5D' backward-word                   # Ctrl+Left
+  bindkey '^F' _fzf_file_no_hidden                  # Ctrl+F file picker
+  bindkey '^\' autosuggest-toggle                   # Ctrl+\ toggle suggestions
+  bindkey '^[[A' history-substring-search-up        # Up
+  bindkey '^[[B' history-substring-search-down      # Down
+}
+
+# ==============================================================================
+# 8. Plugins (cloned on first use into ~/.local/share/zsh/plugins)
+# ==============================================================================
+
+ZPLUGINDIR="$XDG_DATA_HOME/zsh/plugins"
+
+_zplugin_load() {
+  local plugin_path="${ZPLUGINDIR}/${2}"
+  if [[ ! -d "$plugin_path" ]]; then
+    mkdir -p "$ZPLUGINDIR"
+    echo "Installing ${2}..."
+    git clone --depth=1 "https://github.com/${1}/${2}" "$plugin_path" \
+      || { echo "ERROR: failed to install ${2}" >&2; return 1; }
+  fi
+  source "${plugin_path}/${2}.plugin.zsh"
+}
+
+zplugin-update() {
+  local dir
+  for dir in "${ZPLUGINDIR}"/*/; do
+    echo "Updating ${dir:t}..."
+    git -C "$dir" pull --ff-only
+  done
+}
+
+# Order matters: history-substring-search must load after syntax highlighting
+_zplugin_load zsh-users zsh-autosuggestions
+_zplugin_load jeffreytse zsh-vi-mode
+_zplugin_load zdharma-continuum fast-syntax-highlighting
+_zplugin_load zsh-users zsh-history-substring-search
+
+# ==============================================================================
+# 9. Node / NVM
+# ==============================================================================
+
+export NVM_DIR="$HOME/.nvm"
+[[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
+[[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
+
+# ==============================================================================
+# 10. Prompt & zoxide (last, so their hooks are not overridden)
+# ==============================================================================
+
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
+else
+  PROMPT='%F{cyan}%~%f %F{green}❯%f '
+fi
+
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
