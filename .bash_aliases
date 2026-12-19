@@ -5,7 +5,6 @@ alias rmf='rm -rvf'
 alias c='clear'
 alias smycshrc='source ~/.bashrc'
 alias mycshrc='v ~/.bash_aliases'
-alias vv='NVIM_APPNAME=tinyvim nvim'
 alias v='NVIM_APPNAME=nvim nvim'
 
 PROMPT_COMMAND='PS1_CMD1=$(git branch --show-current 2>/dev/null)'
