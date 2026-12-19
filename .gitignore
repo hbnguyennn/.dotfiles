@@ -9,7 +9,6 @@
 .config/superfile
 
 .DS_Store
-.config/zsh/.zsh_sessions
 
 # machine/app state, not config
 .config/homebrew/trust.json

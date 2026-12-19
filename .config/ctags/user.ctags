@@ -1,0 +1,17 @@
+# ~/.config/ctags/user.ctags — preloaded options file for Universal Ctags.
+# (u-ctags preloads $HOME/.config/ctags/*.ctags; it does NOT read ~/.ctags —
+#  that is the exuberant-ctags convention.)
+#
+# Requires: brew install universal-ctags
+# (macOS /usr/bin/ctags is BSD ctags — it cannot parse this file at all.)
+#
+# SystemVerilog uses universal-ctags' BUILT-IN parser (module, class,
+# function, variable, ... kinds), so the old exuberant-style --langdef and
+# --regex rules are gone: they collided with the built-in language name and
+# made ctags abort. The +.v+.f+.kpp map APPENDS to the built-in
+# SystemVerilog extensions (.sv .svh .svi); a plain replacement list
+# (--langmap=systemverilog:...) would have dropped those.
+
+--exclude=.svn
+--exclude=*html*
+--langmap=systemverilog:+.v+.f+.kpp

@@ -4,7 +4,6 @@
       "command": "-workbench.action.files.newUntitledFile",
       "key": "cmd+n"
    },
-
    // Navigation
    {
       "command": "workbench.action.navigateLeft",
@@ -39,23 +38,20 @@
    },
    {
       "command": "workbench.action.nextEditorInGroup",
-      "key": "cmd-l",
-      "when": "(vim.mode == 'Normal' || vim.mode == 'Visual') && (editorTextFocus || !inputFocus)"
+      "key": "alt+l",
+      "when": "editorTextFocus && vim.mode == 'Normal' || editorTextFocus && vim.mode == 'Visual' || !inputFocus && vim.mode == 'Normal' || !inputFocus && vim.mode == 'Visual'"
    },
    // Navigation on search
-
    //{
    //   "key": "ctrl-j",
    //   "command": "workbench.action.quickOpenNavigateNext",
    //   //"when": "sideBarFocus"
    //},
-
    //{
    //   "key": "ctrl-k",
    //   "command": "workbench.action.quickOpenNavigatePrevious",
    //   //"when": "sideBarFocus"
    //},
-
    // Coding
    {
       "key": "shift-j",
@@ -142,7 +138,6 @@
       "command": "workbench.action.files.revert",
       "when": "(vim.mode == 'Normal' || vim.mode == 'Visual') && (editorTextFocus || !inputFocus)"
    },
-
    // File Explorer
    {
       "key": "a",
@@ -179,7 +174,7 @@
       "command": "runCommands",
       "when": "filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !explorerResourceReadonly && !inputFocus",
       "args": {
-         "commands":[
+         "commands": [
             "workbench.action.splitEditorDown",
             "explorer.openAndPassFocus",
             "workbench.action.closeOtherEditors"
@@ -195,5 +190,25 @@
       "key": "ctrl+cmd+m",
       "command": "workbench.action.toggleMaximizedPanel",
       "when": "panelAlignment == 'center' || panelPosition != 'bottom' && panelPosition != 'top'"
+   },
+   {
+      "key": "cmd+l",
+      "command": "-expandLineSelection",
+      "when": "textInputFocus"
+   },
+   {
+      "key": "cmd+l",
+      "command": "workbench.panel.chat",
+      "when": "workbench.panel.chat.view.copilot.active"
+   },
+   {
+      "key": "ctrl+cmd+i",
+      "command": "-workbench.panel.chat",
+      "when": "workbench.panel.chat.view.copilot.active"
+   },
+   {
+      "key": "cmd+l",
+      "command": "-workbench.action.browser.focusUrlInput",
+      "when": "activeEditor == 'workbench.editor.browser'"
    }
 ]

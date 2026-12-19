@@ -37,7 +37,7 @@ set formatoptions-=t
 set tw=0
 
 augroup filetypedetect
-  autocmd BufRead,BufNewFile *.V       set ft=verilog
+  autocmd BufRead,BufNewFile *.v       set ft=verilog
   autocmd BufRead,BufNewFile *.bv      set ft=verilog
   autocmd BufRead,BufNewFile *.vh      set ft=verilog
   autocmd BufRead,BufNewFile *.sv      set ft=systemverilog

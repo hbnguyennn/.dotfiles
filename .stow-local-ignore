@@ -24,5 +24,3 @@ _darcs
 ^/\.stow-local-ignore
 \.DS_Store
 ^/vscode
-^/vscode_setting
-^/cursor
